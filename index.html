@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RealHelp — Get Real People, Real Help</title>
+  <style>
+    :root{
+      --bg:#0b1220; --panel:#0f1a2e; --panel2:#0c162a;
+      --text:#e9eefc; --muted:#a8b3d6; --line:rgba(255,255,255,.10);
+      --accent:#7c5cff; --accent2:#39d98a; --warn:#ffcc66;
+      --shadow: 0 18px 40px rgba(0,0,0,.40);
+      --r:18px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--font); color:var(--text);
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,92,255,.22), transparent 60%),
+                  radial-gradient(900px 500px at 90% 20%, rgba(57,217,138,.18), transparent 55%),
+                  linear-gradient(180deg, #070b14, var(--bg));
+      min-height:100vh;
+    }
+    a{color:inherit}
+    .wrap{max-width:1150px; margin:0 auto; padding:28px 16px 60px}
+    header{
+      display:flex; gap:14px; align-items:center; justify-content:space-between;
+      padding:16px 18px; border:1px solid var(--line); background:rgba(15,26,46,.55);
+      border-radius:22px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:42px; height:42px; border-radius:14px;
+      background: linear-gradient(135deg, var(--accent), rgba(57,217,138,.9));
+      box-shadow: 0 12px 30px rgba(124,92,255,.25);
+      position:relative;
+    }
+    .logo:after{
+      content:""; position:absolute; inset:10px; border-radius:12px;
+      border:2px solid rgba(255,255,255,.35);
+    }
+    .brand h1{font-size:16px; margin:0; letter-spacing:.2px}
+    .brand p{margin:0; color:var(--muted); font-size:12px}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap}
+    .tab{
+      border:1px solid var(--line); background:rgba(12,22,42,.6);
+      color:var(--text); padding:10px 12px; border-radius:14px; cursor:pointer;
+      font-weight:650; font-size:13px;
+    }
+    .tab.active{background:rgba(124,92,255,.18); border-color:rgba(124,92,255,.45)}
+    .grid{
+      display:grid; grid-template-columns: 1.3fr .9fr; gap:16px; margin-top:16px;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+    .card{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(15,26,46,.72), rgba(12,22,42,.65));
+      border-radius: var(--r); padding:16px; box-shadow: var(--shadow);
+    }
+    .card h2{margin:0 0 6px; font-size:15px}
+    .card .sub{margin:0 0 14px; color:var(--muted); font-size:12.5px; line-height:1.35}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 10px; border-radius:999px;
+      border:1px solid var(--line); background: rgba(255,255,255,.04);
+      color:var(--muted); font-size:12px;
+    }
+    .pill b{color:var(--text)}
+    label{display:block; font-size:12px; color:var(--muted); margin:10px 0 6px}
+    input, textarea, select{
+      width:100%; padding:11px 12px; border-radius:14px;
+      border:1px solid var(--line); background: rgba(8,14,26,.65);
+      color:var(--text); outline:none;
+    }
+    textarea{min-height:96px; resize:vertical}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      border:1px solid var(--line); background: rgba(255,255,255,.06);
+      color:var(--text); padding:11px 12px; border-radius:14px; cursor:pointer;
+      font-weight:750;
+    }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.55));
+      border-color: rgba(124,92,255,.65);
+    }
+    .btn.good{
+      background: linear-gradient(135deg, rgba(57,217,138,.95), rgba(57,217,138,.50));
+      border-color: rgba(57,217,138,.65);
+    }
+    .btn:disabled{opacity:.55; cursor:not-allowed}
+    .muted{color:var(--muted)}
+    .hr{height:1px; background:var(--line); margin:14px 0}
+    .hint{
+      font-size:12px; color:var(--muted); margin-top:8px; line-height:1.35
+    }
+    .kpi{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px;
+    }
+    .kpi .box{
+      padding:12px; border-radius:16px; border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+    }
+    .kpi .num{font-size:18px; font-weight:850}
+    .kpi .lab{font-size:12px; color:var(--muted)}
+    .list{display:flex; flex-direction:column; gap:10px}
+    .expert{
+      border:1px solid var(--line); background:rgba(255,255,255,.03);
+      border-radius:18px; padding:12px;
+      display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:center;
+    }
+    .expert h3{margin:0; font-size:14px}
+    .expert p{margin:4px 0 0; font-size:12px; color:var(--muted); line-height:1.35}
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:11px; padding:6px 9px; border-radius:999px;
+      border:1px solid var(--line); background:rgba(124,92,255,.14);
+      color:var(--text);
+    }
+    .badge.good{background:rgba(57,217,138,.14)}
+    .badge.warn{background:rgba(255,204,102,.12)}
+    .small{font-size:12px}
+    .two{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+    @media (max-width: 720px){ .two{grid-template-columns:1fr} }
+
+    /* Predictive dropdown */
+    .predict{position:relative}
+    .dropdown{
+      position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:20;
+      border:1px solid var(--line); background: rgba(10,16,30,.95);
+      border-radius:14px; box-shadow: var(--shadow); overflow:hidden;
+      display:none;
+    }
+    .dd-item{
+      padding:10px 12px; cursor:pointer; border-top:1px solid rgba(255,255,255,.06);
+      font-size:13px;
+    }
+    .dd-item:first-child{border-top:none}
+    .dd-item:hover{background:rgba(124,92,255,.14)}
+    .prefill{
+      padding:12px; border-radius:16px; border:1px dashed rgba(255,255,255,.16);
+      background: rgba(255,255,255,.03);
+    }
+    .prefill .line{margin:8px 0; color:var(--muted); font-size:13px}
+    .inline{
+      display:inline-block; min-width:160px;
+      padding:7px 10px; margin:0 6px; border-radius:12px;
+      border:1px solid var(--line); background: rgba(8,14,26,.65);
+      color:var(--text);
+      vertical-align:baseline;
+    }
+    .toast{
+      position:fixed; right:16px; bottom:16px;
+      background: rgba(10,16,30,.92); border:1px solid var(--line);
+      padding:12px 14px; border-radius:16px; box-shadow: var(--shadow);
+      max-width: 360px; display:none;
+    }
+    .embed{
+      border:1px solid var(--line); border-radius:16px; overflow:hidden;
+      background: rgba(0,0,0,.25);
+    }
+    iframe{width:100%; height:240px; border:0}
+    .footer{
+      margin-top:16px; color:var(--muted); font-size:12px; line-height:1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>RealHelp</h1>
+          <p>Ask anything. Get real people, verified help.</p>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Main tabs">
+        <button class="tab active" id="tab-help" role="tab" aria-selected="true">Get Help</button>
+        <button class="tab" id="tab-expert" role="tab" aria-selected="false">Become an Expert</button>
+        <button class="tab" id="tab-dashboard" role="tab" aria-selected="false">Dashboard</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <section class="card" id="panel-help">
+        <h2>Describe what you need (fast)</h2>
+        <p class="sub">
+          Start typing. We'll suggest topics, convert your ask into a clear request, and match you with experts.
+        </p>
+
+        <div class="row">
+          <span class="pill"><b>Low friction</b> guided prompt</span>
+          <span class="pill"><b>Trust</b> credentials + story video</span>
+          <span class="pill"><b>Real help</b> not just advice</span>
+        </div>
+
+        <div class="hr"></div>
+
+        <label for="search">Search what you need help with</label>
+        <div class="predict">
+          <input id="search" autocomplete="off" placeholder="Try: resume rewrite, custody plan, anxiety, budgeting, SaaS marketing, gym plan…" />
+          <div class="dropdown" id="search-dd"></div>
+        </div>
+
+        <div class="two">
+          <div>
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="Auto">Auto-detect</option>
+              <option>Career</option>
+              <option>Relationships</option>
+              <option>Health & Fitness</option>
+              <option>Mental Wellness</option>
+              <option>Legal (General Info)</option>
+              <option>Money</option>
+              <option>Business & Marketing</option>
+              <option>Tech / Coding</option>
+              <option>Home & Life Admin</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="urgency">How urgent is it?</label>
+            <select id="urgency">
+              <option>Not urgent</option>
+              <option>Today</option>
+              <option>This week</option>
+              <option>Time-sensitive (deadline)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Fill-in-the-blanks request (pre-filled)</label>
+        <div class="prefill" aria-label="Guided request builder">
+          <div class="line">
+            I need help with
+            <input class="inline" id="blank-topic" placeholder="(topic)" />
+            because
+            <input class="inline" id="blank-context" placeholder="(what's happening?)" />
+            .
+          </div>
+          <div class="line">
+            My goal is
+            <input class="inline" id="blank-goal" placeholder="(desired outcome)" />
+            and my constraints are
+            <input class="inline" id="blank-constraints" placeholder="(time, budget, location…)" />
+            .
+          </div>
+          <div class="line">
+            The kind of help I want is
+            <select class="inline" id="help-type" style="min-width:220px">
+              <option>Step-by-step plan</option>
+              <option>Someone to do it with me (live)</option>
+              <option>Someone to do it for me (service)</option>
+              <option>Review & feedback</option>
+              <option>Second opinion</option>
+              <option>Accountability / coaching</option>
+            </select>
+          </div>
+          <div class="hint">This format is designed to get faster, better answers. (It's also how we match you correctly.)</div>
+        </div>
+
+        <label for="details">Extra details (optional)</label>
+        <textarea id="details" placeholder="Anything else? Links, context, what you tried already…"></textarea>
+
+        <div class="row" style="margin-top:12px; justify-content:space-between; align-items:center;">
+          <div class="muted small" id="qualityScore">Clarity score: —</div>
+          <div class="row">
+            <button class="btn" id="btn-suggest">Suggest improvements</button>
+            <button class="btn primary" id="btn-post">Post request</button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <h2>Matched experts</h2>
+        <p class="sub">Demo matching: we filter by category + keywords. In production you'd add verification + ranking.</p>
+        <div class="list" id="expert-results"></div>
+
+        <div class="footer">
+          <b>Note:</b> This is a prototype. For medical/legal/financial: add guardrails, disclaimers, and "not professional advice" gates.
+        </div>
+      </section>
+
+      <!-- RIGHT -->
+      <aside class="card" id="panel-side">
+        <div id="side-help">
+          <h2>How it works</h2>
+          <p class="sub">
+            People don't want "tips." They want progress. The site nudges users to state a goal + constraints so experts can actually help.
+          </p>
+
+          <div class="kpi">
+            <div class="box">
+              <div class="num">1</div>
+              <div class="lab">Type your need</div>
+            </div>
+            <div class="box">
+              <div class="num">2</div>
+              <div class="lab">Fill the blanks</div>
+            </div>
+            <div class="box">
+              <div class="num">3</div>
+              <div class="lab">Match + help</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <h2>Trust signals (add these)</h2>
+          <div class="row">
+            <span class="badge good">✅ Verified credential</span>
+            <span class="badge">🎥 Story video</span>
+            <span class="badge warn">⏱️ Response SLA</span>
+          </div>
+          <p class="hint">
+            Psychology: trust is built by <b>identity</b> (who), <b>competence</b> (proof), <b>care</b> (tone), and <b>reliability</b> (speed + follow-through).
+          </p>
+
+          <div class="hr"></div>
+
+          <h2>One-click prompt templates (add)</h2>
+          <p class="hint">
+            Buttons that instantly fill the blanks (resume, budgeting, breakup plan, gym plan, product launch, landlord letter, etc.).
+          </p>
+          <div class="row">
+            <button class="btn" data-template="resume">Resume / Career</button>
+            <button class="btn" data-template="budget">Budget Fix</button>
+            <button class="btn" data-template="anxiety">Anxiety plan</button>
+            <button class="btn" data-template="launch">Marketing launch</button>
+            <button class="btn" data-template="legal">Letter / dispute</button>
+          </div>
+        </div>
+
+        <div id="side-expert" style="display:none">
+          <h2>Experts: tell your story + show proof</h2>
+          <p class="sub">Upload credentials, add a Loom link, and choose what you help with. (Stored locally in this demo.)</p>
+
+          <label for="ex-name">Name</label>
+          <input id="ex-name" placeholder="e.g., Jordan Lee" />
+
+          <label for="ex-title">Headline</label>
+          <input id="ex-title" placeholder="e.g., Therapist (LCSW) • 9 yrs • Anxiety & trauma" />
+
+          <div class="two">
+            <div>
+              <label for="ex-category">Primary category</label>
+              <select id="ex-category">
+                <option>Career</option>
+                <option>Relationships</option>
+                <option>Health & Fitness</option>
+                <option>Mental Wellness</option>
+                <option>Legal (General Info)</option>
+                <option>Money</option>
+                <option>Business & Marketing</option>
+                <option>Tech / Coding</option>
+                <option>Home & Life Admin</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="ex-years">Years experience</label>
+              <input id="ex-years" type="number" min="0" placeholder="e.g., 7" />
+            </div>
+          </div>
+
+          <label for="ex-skills">What do you help with? (comma-separated)</label>
+          <input id="ex-skills" placeholder="e.g., resumes, interviews, salary negotiation" />
+
+          <label for="ex-cred">Upload credentials (PDF/images)</label>
+          <input id="ex-cred" type="file" accept=".pdf,image/*" />
+
+          <label for="ex-loom">Story video (Loom link or any URL)</label>
+          <input id="ex-loom" placeholder="https://www.loom.com/share/..." />
+
+          <label for="ex-video">Or upload a video file (optional)</label>
+          <input id="ex-video" type="file" accept="video/*" />
+
+          <label for="ex-bio">Short story (why you do this)</label>
+          <textarea id="ex-bio" placeholder="What's your background? Who do you help best? What's your approach?"></textarea>
+
+          <div class="row" style="margin-top:12px; justify-content:space-between; align-items:center;">
+            <span class="muted small">Demo stores your profile locally.</span>
+            <button class="btn good" id="btn-save-expert">Save expert profile</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div id="expert-preview"></div>
+        </div>
+
+        <div id="side-dash" style="display:none">
+          <h2>Your dashboard</h2>
+          <p class="sub">Requests you posted + your expert profile (if you created one).</p>
+          <div class="hr"></div>
+          <h2>My requests</h2>
+          <div class="list" id="dash-requests"></div>
+          <div class="hr"></div>
+          <h2>My expert profile</h2>
+          <div id="dash-expert"></div>
+          <div class="hr"></div>
+          <button class="btn" id="btn-reset">Reset demo data</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---------- Demo data / suggestions ----------
+    const SUGGESTIONS = [
+      "resume rewrite", "interview prep", "salary negotiation", "career change plan",
+      "breakup recovery plan", "communication script", "co-parenting schedule",
+      "budgeting and debt payoff", "credit repair steps", "tax help (general)", "rent dispute letter",
+      "anxiety coping plan", "panic attacks", "sleep routine", "ADHD productivity system",
+      "workout plan", "meal plan", "injury-safe training", "marathon training",
+      "marketing strategy", "go-to-market plan", "landing page copy", "ads audit",
+      "coding bug fix", "app architecture review", "website SEO checklist", "product roadmap",
+      "moving checklist", "decluttering system", "meal prep workflow", "time management"
+    ];
+
+    const KEYWORD_TO_CATEGORY = [
+      { k:["resume","interview","salary","career"], c:"Career" },
+      { k:["breakup","relationship","communication","dating","co-parent"], c:"Relationships" },
+      { k:["anxiety","panic","sleep","adhd","therapy","trauma"], c:"Mental Wellness" },
+      { k:["workout","meal","fitness","marathon","training","gym"], c:"Health & Fitness" },
+      { k:["budget","debt","credit","money","invest"], c:"Money" },
+      { k:["legal","letter","dispute","custody","lease","rent"], c:"Legal (General Info)" },
+      { k:["marketing","go-to-market","landing","ads","copy"], c:"Business & Marketing" },
+      { k:["coding","bug","app","seo","website","architecture"], c:"Tech / Coding" },
+      { k:["moving","declutter","checklist","life admin","home"], c:"Home & Life Admin" }
+    ];
+
+    const TEMPLATES = {
+      resume: {
+        topic: "resume rewrite",
+        context: "I'm applying for jobs but not getting interviews",
+        goal: "get more interview callbacks",
+        constraints: "budget: $100, need it in 3 days",
+        category: "Career",
+        helpType: "Review & feedback"
+      },
+      budget: {
+        topic: "budgeting and debt payoff",
+        context: "I have credit card debt and don't know where to start",
+        goal: "pay off $5k debt in 12 months",
+        constraints: "monthly income: $3k, expenses: $2.2k",
+        category: "Money",
+        helpType: "Step-by-step plan"
+      },
+      anxiety: {
+        topic: "anxiety coping plan",
+        context: "I have panic attacks at work",
+        goal: "manage anxiety without medication",
+        constraints: "can't take time off, need quick tools",
+        category: "Mental Wellness",
+        helpType: "Step-by-step plan"
+      },
+      launch: {
+        topic: "go-to-market plan",
+        context: "I'm launching a SaaS product next month",
+        goal: "get first 100 paying customers",
+        constraints: "budget: $2k, solo founder, 30 days",
+        category: "Business & Marketing",
+        helpType: "Step-by-step plan"
+      },
+      legal: {
+        topic: "rent dispute letter",
+        context: "my landlord won't fix the heating",
+        goal: "get landlord to fix it or reduce rent",
+        constraints: "need it this week, prefer not to hire lawyer",
+        category: "Legal (General Info)",
+        helpType: "Someone to do it for me (service)"
+      }
+    };
+
+    function defaultExperts(){
+      return [
+        {
+          id: cryptoId(), name:"Avery Chen", title:"Career Coach • Ex-Recruiter • 8 yrs",
+          category:"Career", years:8, skills:["resume rewrite","interview prep","salary negotiation"],
+          verified:true, credName:"Recruiting Certifications (demo)", loom:"", bio:"I help people get interviews fast with clarity + structure."
+        },
+        {
+          id: cryptoId(), name:"Maya Rivera", title:"Therapist (LCSW) • Anxiety & stress • 10 yrs",
+          category:"Mental Wellness", years:10, skills:["anxiety coping plan","sleep routine","panic attacks"],
+          verified:true, credName:"LCSW License (demo)", loom:"", bio:"Grounded, practical plans—tools you can use today."
+        },
+        {
+          id: cryptoId(), name:"Sam Patel", title:"Fitness Coach • Strength & fat loss • 6 yrs",
+          category:"Health & Fitness", years:6, skills:["workout plan","meal plan","injury-safe training"],
+          verified:false, credName:"NASM CPT (demo)", loom:"", bio:"Simple routines that fit real schedules."
+        },
+        {
+          id: cryptoId(), name:"Talia Brooks", title:"Marketing Strategist • SaaS • 7 yrs",
+          category:"Business & Marketing", years:7, skills:["go-to-market plan","landing page copy","ads audit"],
+          verified:false, credName:"Case Studies (demo)", loom:"", bio:"I turn fuzzy ideas into offers people actually buy."
+        },
+        {
+          id: cryptoId(), name:"Noah Kim", title:"Senior Engineer • Web & apps • 9 yrs",
+          category:"Tech / Coding", years:9, skills:["coding bug fix","app architecture review","website SEO checklist"],
+          verified:false, credName:"GitHub / Portfolio (demo)", loom:"", bio:"Fast fixes, clean explanations, and next steps."
+        }
+      ];
+    }
+
+    // ---------- Local storage helpers ----------
+    const LS = {
+      get(key, fallback){
+        try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+        catch{ return fallback; }
+      },
+      set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+    };
+
+    function bootstrap(){
+      if(!LS.get("experts", null)) LS.set("experts", defaultExperts());
+      if(!LS.get("requests", null)) LS.set("requests", []);
+    }
+
+    function cryptoId(){
+      // Not cryptographically strong; fine for demo ids
+      return "id_" + Math.random().toString(16).slice(2) + Date.now().toString(16);
+    }
+
+    // ---------- UI ----------
+    const tabHelp = document.getElementById("tab-help");
+    const tabExpert = document.getElementById("tab-expert");
+    const tabDash = document.getElementById("tab-dashboard");
+
+    const sideHelp = document.getElementById("side-help");
+    const sideExpert = document.getElementById("side-expert");
+    const sideDash = document.getElementById("side-dash");
+
+    const search = document.getElementById("search");
+    const dd = document.getElementById("search-dd");
+    const category = document.getElementById("category");
+    const urgency = document.getElementById("urgency");
+
+    const blankTopic = document.getElementById("blank-topic");
+    const blankContext = document.getElementById("blank-context");
+    const blankGoal = document.getElementById("blank-goal");
+    const blankConstraints = document.getElementById("blank-constraints");
+    const helpType = document.getElementById("help-type");
+    const details = document.getElementById("details");
+
+    const expertResults = document.getElementById("expert-results");
+    const btnPost = document.getElementById("btn-post");
+    const btnSuggest = document.getElementById("btn-suggest");
+    const qualityScore = document.getElementById("qualityScore");
+
+    const toast = document.getElementById("toast");
+
+    // Expert form fields
+    const exName = document.getElementById("ex-name");
+    const exTitle = document.getElementById("ex-title");
+    const exCategory = document.getElementById("ex-category");
+    const exYears = document.getElementById("ex-years");
+    const exSkills = document.getElementById("ex-skills");
+    const exCred = document.getElementById("ex-cred");
+    const exLoom = document.getElementById("ex-loom");
+    const exVideo = document.getElementById("ex-video");
+    const exBio = document.getElementById("ex-bio");
+    const btnSaveExpert = document.getElementById("btn-save-expert");
+    const expertPreview = document.getElementById("expert-preview");
+
+    // Dashboard
+    const dashRequests = document.getElementById("dash-requests");
+    const dashExpert = document.getElementById("dash-expert");
+    const btnReset = document.getElementById("btn-reset");
+
+    // ---------- Tab switching ----------
+    function switchTab(tabName){
+      [tabHelp, tabExpert, tabDash].forEach(t => {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
+      [sideHelp, sideExpert, sideDash].forEach(s => s.style.display = "none");
+
+      if(tabName === "help"){
+        tabHelp.classList.add("active");
+        tabHelp.setAttribute("aria-selected", "true");
+        sideHelp.style.display = "block";
+      } else if(tabName === "expert"){
+        tabExpert.classList.add("active");
+        tabExpert.setAttribute("aria-selected", "true");
+        sideExpert.style.display = "block";
+        loadExpertProfile();
+      } else if(tabName === "dashboard"){
+        tabDash.classList.add("active");
+        tabDash.setAttribute("aria-selected", "true");
+        sideDash.style.display = "block";
+        renderDashboard();
+      }
+    }
+
+    tabHelp.addEventListener("click", () => switchTab("help"));
+    tabExpert.addEventListener("click", () => switchTab("expert"));
+    tabDash.addEventListener("click", () => switchTab("dashboard"));
+
+    // ---------- Search suggestions ----------
+    function showSuggestions(query){
+      if(!query || query.length < 2){
+        dd.style.display = "none";
+        return;
+      }
+      const q = query.toLowerCase();
+      const matches = SUGGESTIONS.filter(s => s.toLowerCase().includes(q)).slice(0, 5);
+      if(matches.length === 0){
+        dd.style.display = "none";
+        return;
+      }
+      dd.innerHTML = matches.map(m => `<div class="dd-item">${m}</div>`).join("");
+      dd.style.display = "block";
+
+      dd.querySelectorAll(".dd-item").forEach(item => {
+        item.addEventListener("click", () => {
+          search.value = item.textContent;
+          dd.style.display = "none";
+          autoFillFromSearch(item.textContent);
+        });
+      });
+    }
+
+    search.addEventListener("input", (e) => {
+      showSuggestions(e.target.value);
+      if(e.target.value.length > 0){
+        autoFillFromSearch(e.target.value);
+      }
+    });
+
+    search.addEventListener("blur", () => {
+      setTimeout(() => dd.style.display = "none", 200);
+    });
+
+    // ---------- Auto-fill from search ----------
+    function autoFillFromSearch(query){
+      if(!query) return;
+      const q = query.toLowerCase();
+      
+      // Auto-detect category
+      if(category.value === "Auto"){
+        for(const {k, c} of KEYWORD_TO_CATEGORY){
+          if(k.some(keyword => q.includes(keyword))){
+            category.value = c;
+            break;
+          }
+        }
+      }
+
+      // Pre-fill topic if blank
+      if(!blankTopic.value.trim()){
+        blankTopic.value = query;
+      }
+    }
+
+    // ---------- Template buttons ----------
+    document.querySelectorAll("[data-template]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = TEMPLATES[btn.dataset.template];
+        if(t){
+          search.value = t.topic;
+          blankTopic.value = t.topic;
+          blankContext.value = t.context;
+          blankGoal.value = t.goal;
+          blankConstraints.value = t.constraints;
+          category.value = t.category;
+          helpType.value = t.helpType;
+          updateQualityScore();
+          matchExperts();
+        }
+      });
+    });
+
+    // ---------- Quality score ----------
+    function calculateQualityScore(){
+      let score = 0;
+      let max = 0;
+      
+      if(blankTopic.value.trim()){ score += 20; max += 20; }
+      if(blankContext.value.trim()){ score += 20; max += 20; }
+      if(blankGoal.value.trim()){ score += 20; max += 20; }
+      if(blankConstraints.value.trim()){ score += 20; max += 20; }
+      if(helpType.value){ score += 10; max += 10; }
+      if(details.value.trim().length > 20){ score += 10; max += 10; }
+
+      return max > 0 ? Math.round((score / max) * 100) : 0;
+    }
+
+    function updateQualityScore(){
+      const score = calculateQualityScore();
+      qualityScore.textContent = `Clarity score: ${score}%`;
+      if(score >= 80){
+        qualityScore.style.color = "var(--accent2)";
+      } else if(score >= 50){
+        qualityScore.style.color = "var(--warn)";
+      } else {
+        qualityScore.style.color = "var(--muted)";
+      }
+    }
+
+    [blankTopic, blankContext, blankGoal, blankConstraints, helpType, details].forEach(el => {
+      el.addEventListener("input", updateQualityScore);
+    });
+
+    // ---------- Suggest improvements ----------
+    btnSuggest.addEventListener("click", () => {
+      const suggestions = [];
+      if(!blankTopic.value.trim()) suggestions.push("Add a specific topic");
+      if(!blankContext.value.trim()) suggestions.push("Explain what's happening");
+      if(!blankGoal.value.trim()) suggestions.push("State your desired outcome");
+      if(!blankConstraints.value.trim()) suggestions.push("Include time, budget, or other constraints");
+      if(details.value.trim().length < 20) suggestions.push("Add more context in the details field");
+
+      if(suggestions.length === 0){
+        showToast("Your request looks complete! ✅");
+      } else {
+        showToast("Suggestions: " + suggestions.join(", "));
+      }
+    });
+
+    // ---------- Match experts ----------
+    function matchExperts(){
+      const topic = blankTopic.value.toLowerCase();
+      const cat = category.value;
+      const experts = LS.get("experts", []);
+      
+      const matched = experts.filter(ex => {
+        if(cat !== "Auto" && cat !== "Other" && ex.category !== cat) return false;
+        const skills = ex.skills.join(" ").toLowerCase();
+        return ex.skills.some(s => topic.includes(s.toLowerCase())) || 
+               skills.includes(topic.split(" ")[0]);
+      });
+
+      renderExperts(matched.length > 0 ? matched : experts.slice(0, 3));
+    }
+
+    function renderExperts(experts){
+      expertResults.innerHTML = experts.map(ex => `
+        <div class="expert">
+          <div>
+            <h3>${ex.name} ${ex.verified ? '<span class="badge good">✓ Verified</span>' : ''}</h3>
+            <p>${ex.title}</p>
+            <p>${ex.bio}</p>
+            <div class="row" style="margin-top:8px">
+              ${ex.skills.map(s => `<span class="badge">${s}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    [blankTopic, category].forEach(el => {
+      el.addEventListener("input", matchExperts);
+      el.addEventListener("change", matchExperts);
+    });
+
+    // ---------- Post request ----------
+    btnPost.addEventListener("click", () => {
+      if(!blankTopic.value.trim() || !blankGoal.value.trim()){
+        showToast("Please fill in at least topic and goal", "warn");
+        return;
+      }
+
+      const request = {
+        id: cryptoId(),
+        topic: blankTopic.value,
+        context: blankContext.value,
+        goal: blankGoal.value,
+        constraints: blankConstraints.value,
+        helpType: helpType.value,
+        category: category.value,
+        urgency: urgency.value,
+        details: details.value,
+        timestamp: Date.now(),
+        status: "open"
+      };
+
+      const requests = LS.get("requests", []);
+      requests.unshift(request);
+      LS.set("requests", requests);
+
+      showToast("Request posted! Check Dashboard to see it.");
+      
+      // Clear form
+      search.value = "";
+      blankTopic.value = "";
+      blankContext.value = "";
+      blankGoal.value = "";
+      blankConstraints.value = "";
+      details.value = "";
+      category.value = "Auto";
+      urgency.value = "Not urgent";
+      updateQualityScore();
+      matchExperts();
+    });
+
+    // ---------- Expert profile ----------
+    function loadExpertProfile(){
+      const profile = LS.get("expertProfile", null);
+      if(profile){
+        exName.value = profile.name || "";
+        exTitle.value = profile.title || "";
+        exCategory.value = profile.category || "Career";
+        exYears.value = profile.years || "";
+        exSkills.value = profile.skills?.join(", ") || "";
+        exLoom.value = profile.loom || "";
+        exBio.value = profile.bio || "";
+        renderExpertPreview(profile);
+      } else {
+        expertPreview.innerHTML = "";
+      }
+    }
+
+    function renderExpertPreview(profile){
+      expertPreview.innerHTML = `
+        <h2>Preview</h2>
+        <div class="expert">
+          <div>
+            <h3>${profile.name || "Your name"} ${profile.verified ? '<span class="badge good">✓ Verified</span>' : ''}</h3>
+            <p>${profile.title || "Your headline"}</p>
+            <p>${profile.bio || "Your story"}</p>
+            ${profile.skills?.length ? `<div class="row" style="margin-top:8px">
+              ${profile.skills.map(s => `<span class="badge">${s}</span>`).join("")}
+            </div>` : ""}
+          </div>
+        </div>
+        ${profile.loom ? `<div class="embed" style="margin-top:12px">
+          <iframe src="${profile.loom}" allowfullscreen></iframe>
+        </div>` : ""}
+      `;
+    }
+
+    btnSaveExpert.addEventListener("click", () => {
+      if(!exName.value.trim() || !exTitle.value.trim()){
+        showToast("Please fill in name and headline", "warn");
+        return;
+      }
+
+      const profile = {
+        id: cryptoId(),
+        name: exName.value.trim(),
+        title: exTitle.value.trim(),
+        category: exCategory.value,
+        years: parseInt(exYears.value) || 0,
+        skills: exSkills.value.split(",").map(s => s.trim()).filter(Boolean),
+        loom: exLoom.value.trim(),
+        bio: exBio.value.trim(),
+        verified: false,
+        credName: exCred.files[0]?.name || ""
+      };
+
+      LS.set("expertProfile", profile);
+
+      // Also add to experts list if not already there
+      const experts = LS.get("experts", []);
+      const existing = experts.findIndex(e => e.id === profile.id);
+      if(existing >= 0){
+        experts[existing] = profile;
+      } else {
+        experts.push(profile);
+      }
+      LS.set("experts", experts);
+
+      showToast("Expert profile saved!");
+      renderExpertPreview(profile);
+    });
+
+    [exName, exTitle, exCategory, exYears, exSkills, exLoom, exBio].forEach(el => {
+      el.addEventListener("input", () => {
+        const profile = {
+          name: exName.value,
+          title: exTitle.value,
+          category: exCategory.value,
+          years: parseInt(exYears.value) || 0,
+          skills: exSkills.value.split(",").map(s => s.trim()).filter(Boolean),
+          loom: exLoom.value,
+          bio: exBio.value,
+          verified: false
+        };
+        if(profile.name && profile.title){
+          renderExpertPreview(profile);
+        }
+      });
+    });
+
+    // ---------- Dashboard ----------
+    function renderDashboard(){
+      const requests = LS.get("requests", []);
+      const profile = LS.get("expertProfile", null);
+
+      dashRequests.innerHTML = requests.length === 0 
+        ? '<p class="muted">No requests yet. Post one from the "Get Help" tab.</p>'
+        : requests.map(r => `
+          <div class="expert">
+            <div>
+              <h3>${r.topic} <span class="badge">${r.status}</span></h3>
+              <p><b>Goal:</b> ${r.goal}</p>
+              <p><b>Category:</b> ${r.category} • <b>Urgency:</b> ${r.urgency}</p>
+              <p class="muted small">${new Date(r.timestamp).toLocaleString()}</p>
+            </div>
+          </div>
+        `).join("");
+
+      dashExpert.innerHTML = profile
+        ? `
+          <div class="expert">
+            <div>
+              <h3>${profile.name} ${profile.verified ? '<span class="badge good">✓ Verified</span>' : ''}</h3>
+              <p>${profile.title}</p>
+              <p>${profile.bio}</p>
+              <div class="row" style="margin-top:8px">
+                ${profile.skills?.map(s => `<span class="badge">${s}</span>`).join("") || ""}
+              </div>
+            </div>
+          </div>
+        `
+        : '<p class="muted">No expert profile yet. Create one from the "Become an Expert" tab.</p>';
+    }
+
+    btnReset.addEventListener("click", () => {
+      if(confirm("Reset all demo data? This cannot be undone.")){
+        localStorage.removeItem("experts");
+        localStorage.removeItem("requests");
+        localStorage.removeItem("expertProfile");
+        bootstrap();
+        showToast("Demo data reset");
+        renderDashboard();
+        loadExpertProfile();
+        matchExperts();
+      }
+    });
+
+    // ---------- Toast notifications ----------
+    function showToast(message, type = "info"){
+      toast.textContent = message;
+      toast.style.display = "block";
+      toast.style.borderColor = type === "warn" ? "var(--warn)" : "var(--line)";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 4000);
+    }
+
+    // ---------- Initialize ----------
+    bootstrap();
+    updateQualityScore();
+    matchExperts();
+  </script>
+</body>
+</html>
+
